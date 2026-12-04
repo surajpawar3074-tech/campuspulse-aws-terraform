@@ -4,7 +4,7 @@ A 3-tier web application provisioned **entirely with Terraform** on AWS. Two EC2
 
 > **Built by Surajsinh Pawar**, aspiring Cloud & DevOps Engineer.
 
-![CampusPulse architecture diagram](docs/architecture.png)
+![CampusPulse architecture diagram](/architecture.png)
 
 ---
 
@@ -254,5 +254,5 @@ The ECR repositories and images stay, because they belong to the separate `Terra
 
 ## Author
 
-**Surajsinh Pawar**: Aspiring Cloud & DevOps Engineer, Shirpur, Maharashtra, India.
+**Surajsinh Pawar**: Aspiring Cloud & DevOps Engineer.
 Hands-on with AWS (EC2, VPC, ALB, RDS, ECR, IAM, CloudWatch), Terraform, Docker, Linux and CI/CD.
