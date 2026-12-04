@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusPulse | Student Registry</title>
+<style>
+:root {
+  --bg: #0a0f1f; --panel: #111a33; --panel2: #172245; --line: #243158;
+  --text: #e8ecf8; --mute: #8e9ac0; --accent: #2dd4bf; --accent-ink: #04201c;
+  --amber: #f5b942; --danger: #ff6b6b; --ok: #3ddc97;
+  --radius: 14px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+[data-theme="light"] {
+  --bg: #f3f5fb; --panel: #ffffff; --panel2: #eef2fa; --line: #dbe2f0;
+  --text: #14203d; --mute: #5b6a8c; --accent: #0d9488; --accent-ink: #ffffff;
+  --amber: #b97800; --danger: #d64545; --ok: #1a9a67;
+  --shadow: 0 10px 30px rgba(30,50,100,.10);
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-image:
+    radial-gradient(900px 400px at 85% -10%, rgba(45,212,191,.13), transparent 60%),
+    radial-gradient(700px 380px at -5% 10%, rgba(245,185,66,.09), transparent 60%),
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+}
+body::before { content: ""; position: fixed; inset: 0; background: var(--bg); opacity: .86; z-index: -1; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 40px; }
+
+/* top bar */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 22px 0 18px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), #3b82f6); color: #fff; box-shadow: var(--shadow); }
+.brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: .2px; }
+.brand p { margin: 2px 0 0; color: var(--mute); font-size: .82rem; }
+.top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line); font-size: .82rem; }
+.pill b { font-family: var(--mono); font-weight: 600; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mute); display: inline-block; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 4px rgba(61,220,151,.18); }
+.dot.bad { background: var(--danger); box-shadow: 0 0 0 4px rgba(255,107,107,.18); }
+.icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+  display: grid; place-items: center; }
+.icon-btn:hover { border-color: var(--accent); }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; position: relative; overflow: hidden; }
+.stat::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.stat:nth-child(2)::after { background: var(--amber); }
+.stat:nth-child(3)::after { background: #60a5fa; }
+.stat:nth-child(4)::after { background: #c084fc; }
+.stat small { color: var(--mute); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; }
+.stat strong { display: block; margin-top: 6px; font-size: 1.7rem; font-family: var(--mono); line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat span { display: block; margin-top: 4px; color: var(--mute); font-size: .78rem; }
+
+/* layout */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.card-h h2 { margin: 0; font-size: 1rem; }
+.card-b { padding: 16px; }
+
+.tools { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+.search { flex: 1 1 200px; position: relative; }
+.search input { width: 100%; padding: 9px 40px 9px 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--mute); }
+.search kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font: .72rem var(--mono);
+  border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--mute); }
+
+.btn { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); font-size: .88rem; display: inline-flex; align-items: center; gap: 7px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { background: var(--danger); border-color: transparent; color: #fff; font-weight: 600; }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn.sm { padding: 5px 10px; font-size: .8rem; }
+
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: .9rem; }
+th { color: var(--mute); font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; white-space: nowrap; }
+th button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; display: inline-flex; gap: 5px; align-items: center; }
+th button:hover { color: var(--text); }
+th .arrow { font-size: .7rem; opacity: .0; }
+th[aria-sort="ascending"] .arrow, th[aria-sort="descending"] .arrow { opacity: 1; color: var(--accent); }
+tbody tr:hover { background: var(--panel2); }
+.id { font-family: var(--mono); color: var(--mute); }
+.person { display: flex; align-items: center; gap: 11px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .78rem; flex: none; }
+.person b { display: block; font-weight: 600; }
+.mail { color: var(--mute); font-family: var(--mono); font-size: .82rem; }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+.empty { text-align: center; padding: 42px 16px; color: var(--mute); }
+.empty h3 { margin: 10px 0 4px; color: var(--text); }
+.skel td > div { height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--panel2), var(--line), var(--panel2)); background-size: 200% 100%; animation: sh 1.2s infinite linear; }
+@keyframes sh { to { background-position: -200% 0; } }
+
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; flex-wrap: wrap; color: var(--mute); font-size: .84rem; }
+.pager div { display: flex; gap: 6px; align-items: center; }
+
+.banner { margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--danger); color: var(--danger); font-size: .88rem; display: none; }
+.banner.show { display: block; }
+
+/* side panels */
+.side { display: grid; gap: 16px; }
+.lb-row { margin-bottom: 12px; }
+.lb-row .meta { display: flex; justify-content: space-between; font-size: .84rem; margin-bottom: 5px; }
+.lb-row .meta span:last-child { font-family: var(--mono); color: var(--mute); }
+.bar { height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 99px; transition: width .4s ease; }
+.hist { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.hist i { width: 14px; height: 14px; border-radius: 4px; display: block; }
+.hint { color: var(--mute); font-size: .78rem; margin: 10px 0 0; line-height: 1.45; }
+.kv { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: .86rem; }
+.kv:last-child { border-bottom: 0; }
+.kv b { font-family: var(--mono); font-weight: 600; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .86rem; padding-top: 10px; }
+.switch input { appearance: none; width: 38px; height: 22px; border-radius: 99px; background: var(--line); position: relative; cursor: pointer; transition: .2s; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .2s; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { left: 19px; }
+.stack { display: flex; flex-wrap: wrap; gap: 6px; }
+.stack span { font-size: .74rem; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel2); color: var(--mute); }
+
+/* dialogs */
+dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--text); padding: 0; width: min(440px, calc(100vw - 28px)); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(3,6,15,.6); backdrop-filter: blur(3px); }
+.dlg-h { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.dlg-h h3 { margin: 0; font-size: 1.05rem; }
+.dlg-b { padding: 18px; display: grid; gap: 12px; }
+.dlg-f { padding: 14px 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+label { display: grid; gap: 5px; font-size: .8rem; color: var(--mute); }
+label input { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-size: .95rem; }
+label input.invalid { border-color: var(--danger); }
+.err { color: var(--danger); font-size: .78rem; min-height: 1em; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.dlg-b > * { min-width: 0; }
+.sub-mail { display: none; color: var(--mute); font: .74rem var(--mono); margin-top: 2px; word-break: break-all; }
+
+/* toasts */
+#toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 50; }
+.toast { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); padding: 11px 14px; border-radius: 10px; box-shadow: var(--shadow); font-size: .88rem; animation: up .25s ease; max-width: 320px; }
+.toast.bad { border-left-color: var(--danger); }
+@keyframes up { from { transform: translateY(10px); opacity: 0; } }
+
+footer { margin-top: 22px; color: var(--mute); font-size: .8rem; text-align: center; }
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  th:nth-child(1), td:nth-child(1), th:nth-child(3), td:nth-child(3) { display: none; }
+  th, td { padding: 10px; }
+  .sub-mail { display: block; }
+  .row-actions { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      </div>
+      <div>
+        <h1>CampusPulse</h1>
+        <p>Cloud-native student registry</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill" title="Which EC2 server answered the last request"><i class="dot" id="statusDot"></i> Served by <b id="server">...</b></span>
+      <span class="pill" title="Round-trip time of the last API call">API <b id="latency">-- ms</b></span>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><small>Total students</small><strong id="sTotal">0</strong><span>records in PostgreSQL</span></div>
+    <div class="stat"><small>Email domains</small><strong id="sDomains">0</strong><span id="sTopDomain">no data yet</span></div>
+    <div class="stat"><small>Newest ID</small><strong id="sNewest">-</strong><span id="sNewestName">no data yet</span></div>
+    <div class="stat"><small>Last sync</small><strong id="sSync">--:--</strong><span id="sSyncNote">waiting for first load</span></div>
+  </section>
+
+  <div class="grid">
+    <main class="card">
+      <div class="card-h">
+        <h2>Student records</h2>
+        <button class="btn primary" id="addBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Add student <kbd style="font:.7rem var(--mono);opacity:.7">N</kbd></button>
+      </div>
+      <div class="tools">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search by name, email or ID" autocomplete="off" aria-label="Search students">
+          <kbd>/</kbd>
+        </div>
+        <button class="btn" id="refreshBtn" title="Reload from the database">Refresh</button>
+        <button class="btn" id="csvBtn" title="Download the current list as CSV">Export CSV</button>
+      </div>
+      <div class="banner" id="banner" role="alert"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-key="student_id" aria-sort="none"><button type="button">ID <span class="arrow"></span></button></th>
+              <th data-key="name" aria-sort="none"><button type="button">Student <span class="arrow"></span></button></th>
+              <th data-key="email" aria-sort="none"><button type="button">Email <span class="arrow"></span></button></th>
+              <th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="count">0 students</span>
+        <div>
+          <button class="btn sm" id="prevBtn">Prev</button>
+          <span id="pageInfo">Page 1 of 1</span>
+          <button class="btn sm" id="nextBtn">Next</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="side">
+      <section class="card">
+        <div class="card-h"><h2>Load balancer activity</h2></div>
+        <div class="card-b">
+          <div id="lbBars"><p class="hint" style="margin:0">No requests tracked yet.</p></div>
+          <div class="hist" id="hist" aria-label="Last responses by server"></div>
+          <p class="hint">Each refresh asks the ALB which server answered. Click Refresh a few times and watch the bars split across both EC2 instances.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>System</h2></div>
+        <div class="card-b">
+          <div class="kv"><span>API status</span><b id="kvStatus">checking</b></div>
+          <div class="kv"><span>Requests tracked</span><b id="kvReq">0</b></div>
+          <div class="kv"><span>Avg latency</span><b id="kvAvg">-- ms</b></div>
+          <label class="switch"><span>Auto-refresh every 10 s</span><input type="checkbox" id="auto"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Built with</h2></div>
+        <div class="card-b stack">
+          <span>Terraform</span><span>AWS VPC</span><span>EC2</span><span>ALB</span><span>RDS PostgreSQL</span>
+          <span>Docker</span><span>nginx</span><span>Flask</span><span>Gunicorn</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer>CampusPulse | infrastructure provisioned with Terraform on AWS (ap-south-1)</footer>
+</div>
+
+<!-- add / edit dialog -->
+<dialog id="modal" aria-labelledby="modalTitle">
+  <form id="form" novalidate>
+    <div class="dlg-h"><h3 id="modalTitle">Add student</h3><button type="button" class="icon-btn" id="closeBtn" aria-label="Close">&times;</button></div>
+    <div class="dlg-b">
+      <div class="two">
+        <label>First name<input id="first_name" maxlength="50" autocomplete="off"><span class="err" id="e_first"></span></label>
+        <label>Last name<input id="last_name" maxlength="50" autocomplete="off"><span class="err" id="e_last"></span></label>
+      </div>
+      <label>Email<input id="email" type="email" maxlength="120" autocomplete="off"><span class="err" id="e_email"></span></label>
+      <div class="err" id="formErr" role="alert"></div>
+    </div>
+    <div class="dlg-f">
+      <button type="button" class="btn" id="cancelBtn">Cancel</button>
+      <button type="submit" class="btn primary" id="saveBtn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- delete confirm -->
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <div class="dlg-h"><h3 id="confirmTitle">Delete student?</h3></div>
+  <div class="dlg-b"><p id="confirmText" style="margin:0;color:var(--mute)"></p></div>
+  <div class="dlg-f">
+    <button type="button" class="btn" id="noBtn">Keep</button>
+    <button type="button" class="btn danger" id="yesBtn">Delete</button>
+  </div>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  const S = { students: [], q: "", key: "student_id", dir: 1, page: 1, per: 8,
+              editId: null, deleteStudent: null, hits: {}, history: [], lat: [], reqs: 0, timer: null, loaded: false };
+
+  /* ---------- helpers ---------- */
+  async function api(path, opts) {
+    const t0 = performance.now();
+    let res;
+    try { res = await fetch(path, opts); } catch { throw new Error("Cannot reach the server"); }
+    let body = null;
+    try { body = await res.json(); } catch {}
+    if (!res.ok) throw new Error((body && body.error) || "Request failed (" + res.status + ")");
+    return { body, ms: Math.round(performance.now() - t0) };
+  }
+  function toast(msg, bad) {
+    const t = el("div", "toast" + (bad ? " bad" : ""), msg);
+    $("toasts").appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+  const fullName = (s) => s.first_name + " " + s.last_name;
+  const initials = (s) => ((s.first_name[0] || "") + (s.last_name[0] || "")).toUpperCase();
+  const hue = (id) => (id * 47) % 360;
+  const serverColor = (n) => n === "Web-Server-1" ? "var(--accent)" : n === "Web-Server-2" ? "var(--amber)" : "var(--mute)";
+  try { const saved = localStorage.getItem("cp-theme"); if (saved) document.documentElement.dataset.theme = saved; } catch {}
+
+  /* ---------- rendering ---------- */
+  function view() {
+    const q = S.q.trim().toLowerCase();
+    let list = S.students.filter((s) => !q || (fullName(s) + " " + s.email + " " + s.student_id).toLowerCase().includes(q));
+    const get = (s) => S.key === "name" ? fullName(s).toLowerCase() : S.key === "email" ? s.email.toLowerCase() : s.student_id;
+    list.sort((a, b) => (get(a) > get(b) ? 1 : get(a) < get(b) ? -1 : 0) * S.dir);
+    return list;
+  }
+
+  function render() {
+    const list = view();
+    const pages = Math.max(1, Math.ceil(list.length / S.per));
+    if (S.page > pages) S.page = pages;
+    const slice = list.slice((S.page - 1) * S.per, S.page * S.per);
+    const tbody = $("rows");
+    tbody.replaceChildren();
+
+    if (!S.loaded) {
+      for (let i = 0; i < 4; i++) {
+        const tr = el("tr", "skel");
+        for (let c = 0; c < 4; c++) { const td = el("td"); td.appendChild(el("div")); tr.appendChild(td); }
+        tbody.appendChild(tr);
+      }
+    } else if (!slice.length) {
+      const tr = el("tr"); const td = el("td", "empty"); td.colSpan = 4;
+      td.appendChild(el("h3", "", S.students.length ? "No matching students" : "No students yet"));
+      td.appendChild(el("div", "", S.students.length ? "Try a different search." : "Click Add student to create the first record."));
+      tr.appendChild(td); tbody.appendChild(tr);
+    } else {
+      slice.forEach((s) => {
+        const tr = el("tr");
+        tr.appendChild(el("td", "id", "#" + s.student_id));
+        const tdN = el("td"); const p = el("div", "person");
+        const av = el("div", "avatar", initials(s)); av.style.background = "hsl(" + hue(s.student_id) + " 55% 42%)";
+        const nm = el("div"); nm.append(el("b", "", fullName(s)), el("span", "sub-mail", s.email));
+        p.append(av, nm); tdN.appendChild(p); tr.appendChild(tdN);
+        tr.appendChild(el("td", "mail", s.email));
+        const tdA = el("td"); const act = el("div", "row-actions");
+        const eb = el("button", "btn sm", "Edit"); eb.addEventListener("click", () => openModal(s));
+        const db = el("button", "btn sm", "Delete"); db.addEventListener("click", () => askDelete(s));
+        act.append(eb, db); tdA.appendChild(act); tr.appendChild(tdA);
+        tbody.appendChild(tr);
+      });
+    }
+
+    $("count").textContent = list.length + (list.length === 1 ? " student" : " students") + (S.q ? " found" : "");
+    $("pageInfo").textContent = "Page " + S.page + " of " + pages;
+    $("prevBtn").disabled = S.page <= 1;
+    $("nextBtn").disabled = S.page >= pages;
+    document.querySelectorAll("th[data-key]").forEach((th) => {
+      const on = th.dataset.key === S.key;
+      th.setAttribute("aria-sort", on ? (S.dir === 1 ? "ascending" : "descending") : "none");
+      th.querySelector(".arrow").textContent = on ? (S.dir === 1 ? "▲" : "▼") : "▲";
+    });
+    renderStats();
+  }
+
+  function renderStats() {
+    const st = S.students;
+    $("sTotal").textContent = st.length;
+    const counts = {};
+    st.forEach((s) => { const d = (s.email.split("@")[1] || "").toLowerCase(); if (d) counts[d] = (counts[d] || 0) + 1; });
+    const doms = Object.keys(counts);
+    $("sDomains").textContent = doms.length;
+    if (doms.length) {
+      const top = doms.sort((a, b) => counts[b] - counts[a])[0];
+      $("sTopDomain").textContent = "top: " + top + " (" + counts[top] + ")";
+    } else $("sTopDomain").textContent = "no data yet";
+    if (st.length) {
+      const n = st.reduce((a, b) => (b.student_id > a.student_id ? b : a));
+      $("sNewest").textContent = "#" + n.student_id;
+      $("sNewestName").textContent = fullName(n);
+    } else { $("sNewest").textContent = "-"; $("sNewestName").textContent = "no data yet"; }
+  }
+
+  function renderLB() {
+    const names = Object.keys(S.hits).sort();
+    const total = names.reduce((a, n) => a + S.hits[n], 0);
+    const box = $("lbBars"); box.replaceChildren();
+    names.forEach((n) => {
+      const row = el("div", "lb-row"); const meta = el("div", "meta");
+      meta.append(el("span", "", n), el("span", "", S.hits[n] + " (" + Math.round(S.hits[n] / total * 100) + "%)"));
+      const bar = el("div", "bar"); const i = el("i"); i.style.width = (S.hits[n] / total * 100) + "%"; i.style.background = serverColor(n);
+      bar.appendChild(i); row.append(meta, bar); box.appendChild(row);
+    });
+    const h = $("hist"); h.replaceChildren();
+    S.history.forEach((n) => { const i = el("i"); i.style.background = serverColor(n); i.title = n; h.appendChild(i); });
+    $("kvReq").textContent = S.reqs;
+    if (S.lat.length) $("kvAvg").textContent = Math.round(S.lat.reduce((a, b) => a + b, 0) / S.lat.length) + " ms";
+  }
+
+  function setHealth(ok, ms) {
+    $("statusDot").className = "dot " + (ok ? "ok" : "bad");
+    $("kvStatus").textContent = ok ? "online" : "offline";
+    if (ok && ms != null) { $("latency").textContent = ms + " ms"; S.lat.push(ms); if (S.lat.length > 30) S.lat.shift(); }
+    if (!ok) $("latency").textContent = "-- ms";
+  }
+  function showError(msg) { const b = $("banner"); b.textContent = msg; b.classList.add("show"); }
+  function hideError() { $("banner").classList.remove("show"); }
+
+  /* ---------- data ---------- */
+  async function trackServer() {
+    try {
+      const { body } = await api("/api/server");
+      const n = body.server || "unknown";
+      S.hits[n] = (S.hits[n] || 0) + 1; S.reqs++;
+      S.history.push(n); if (S.history.length > 24) S.history.shift();
+      $("server").textContent = n;
+      renderLB();
+    } catch { $("server").textContent = "unknown"; }
+  }
+  async function refresh() {
+    try {
+      const { body, ms } = await api("/api/students");
+      S.students = body; S.loaded = true;
+      setHealth(true, ms); hideError();
+      const d = new Date();
+      $("sSync").textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      $("sSyncNote").textContent = "from the shared RDS database";
+      render();
+      trackServer();
+    } catch (e) {
+      S.loaded = true; setHealth(false); showError(e.message); render();
+    }
+  }
+
+  /* ---------- add / edit ---------- */
+  const modal = $("modal");
+  function clearErrors() {
+    ["e_first", "e_last", "e_email", "formErr"].forEach((i) => { $(i).textContent = ""; });
+    ["first_name", "last_name", "email"].forEach((i) => $(i).classList.remove("invalid"));
+  }
+  function openModal(s) {
+    clearErrors(); $("form").reset();
+    S.editId = s ? s.student_id : null;
+    $("modalTitle").textContent = s ? "Edit student #" + s.student_id : "Add student";
+    if (s) { $("first_name").value = s.first_name; $("last_name").value = s.last_name; $("email").value = s.email; }
+    modal.showModal(); $("first_name").focus();
+  }
+  function closeModal() { modal.close(); }
+  function fail(inputId, errId, msg) { $(inputId).classList.add("invalid"); $(errId).textContent = msg; return false; }
+
+  $("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault(); clearErrors();
+    const p = { first_name: $("first_name").value.trim(), last_name: $("last_name").value.trim(), email: $("email").value.trim() };
+    let ok = true;
+    if (!p.first_name) ok = fail("first_name", "e_first", "Required");
+    if (!p.last_name) ok = fail("last_name", "e_last", "Required");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) ok = fail("email", "e_email", "Enter a valid email");
+    else if (S.students.some((s) => s.email.toLowerCase() === p.email.toLowerCase() && s.student_id !== S.editId))
+      ok = fail("email", "e_email", "This email is already registered");
+    if (!ok) return;
+    const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "Saving...";
+    try {
+      await api(S.editId ? "/api/students/" + S.editId : "/api/students", {
+        method: S.editId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(p),
+      });
+      closeModal();
+      toast(S.editId ? "Student updated" : "Student added");
+      refresh();
+    } catch (e) { $("formErr").textContent = e.message; }
+    finally { btn.disabled = false; btn.textContent = "Save"; }
+  });
+
+  /* ---------- delete ---------- */
+  function askDelete(s) {
+    S.deleteStudent = s;
+    $("confirmText").textContent = "This permanently removes " + fullName(s) + " (#" + s.student_id + ") from the database.";
+    $("confirm").showModal();
+  }
+  $("yesBtn").addEventListener("click", async () => {
+    const s = S.deleteStudent; if (!s) return;
+    $("yesBtn").disabled = true;
+    try { await api("/api/students/" + s.student_id, { method: "DELETE" }); toast("Deleted " + fullName(s)); refresh(); }
+    catch (e) { toast(e.message, true); }
+    finally { $("yesBtn").disabled = false; $("confirm").close(); S.deleteStudent = null; }
+  });
+  $("noBtn").addEventListener("click", () => $("confirm").close());
+
+  /* ---------- export ---------- */
+  function csvCell(v) {
+    let s = String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;           // block spreadsheet formula injection
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  $("csvBtn").addEventListener("click", () => {
+    const list = view();
+    if (!list.length) return toast("Nothing to export", true);
+    const rows = [["student_id", "first_name", "last_name", "email"]].concat(list.map((s) => [s.student_id, s.first_name, s.last_name, s.email]));
+    const blob = new Blob([rows.map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" });
+    const a = el("a"); a.href = URL.createObjectURL(blob); a.download = "campuspulse-students.csv";
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    toast("Exported " + list.length + " students");
+  });
+
+  /* ---------- wiring ---------- */
+  $("addBtn").addEventListener("click", () => openModal(null));
+  $("closeBtn").addEventListener("click", closeModal);
+  $("cancelBtn").addEventListener("click", closeModal);
+  [modal, $("confirm")].forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
+  $("refreshBtn").addEventListener("click", refresh);
+  $("search").addEventListener("input", (e) => { S.q = e.target.value; S.page = 1; render(); });
+  $("prevBtn").addEventListener("click", () => { S.page--; render(); });
+  $("nextBtn").addEventListener("click", () => { S.page++; render(); });
+  document.querySelectorAll("th[data-key] button").forEach((b) => b.addEventListener("click", () => {
+    const k = b.parentElement.dataset.key;
+    if (S.key === k) S.dir = -S.dir; else { S.key = k; S.dir = 1; }
+    render();
+  }));
+  $("auto").addEventListener("change", (e) => {
+    clearInterval(S.timer);
+    if (e.target.checked) S.timer = setInterval(refresh, 10000);
+  });
+  $("themeBtn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("cp-theme", next); } catch {}
+  });
+  document.addEventListener("keydown", (e) => {
+    const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
+    if (e.key === "/") { e.preventDefault(); $("search").focus(); }
+    else if (e.key.toLowerCase() === "n") { e.preventDefault(); openModal(null); }
+  });
+
+  render();
+  refresh();
+})();
+</script>
+</body>
+</html>
+
